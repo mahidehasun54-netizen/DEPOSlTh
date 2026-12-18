@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>MT SMM ZONE — Premium SMM & Rewards</title>
+
+  <!-- Official Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Firebase Compat SDKs (App, Auth, Firestore, Analytics) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-pure: #FFFFFF;
+      --bg-surface: #F8FAFC;
+      --bg-subtle: #F1F5F9;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --brand-primary: #2563EB;
+      --brand-primary-dark: #1D4ED8;
+      --brand-soft: #EFF6FF;
+      --brand-glow: rgba(37, 99, 235, 0.14);
+
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --warning: #D97706;
+      --warning-bg: #FFFBEB;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+
+      --bkash: #E2136E;
+      --nagad: #F26922;
+      --rocket: #8C3494;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --shadow-brand: 0 12px 28px -6px rgba(37, 99, 235, 0.28);
+
+      --nav-height: 70px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-pure);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-pure);
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-brand);
+      position: relative;
+      animation: floatLogo 2.2s ease-in-out infinite;
+    }
+
+    .splash-pulse {
+      position: absolute;
+      inset: -8px;
+      border-radius: 30px;
+      border: 2px solid rgba(37, 99, 235, 0.25);
+      animation: pulseRing 1.8s ease-out infinite;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.18); opacity: 0; }
+    }
+
+    .splash-brand {
+      margin-top: 22px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+
+    .splash-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .splash-loader {
+      margin-top: 26px;
+      width: 140px;
+      height: 4px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .splash-loader-bar {
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, #2563EB, #60A5FA);
+      border-radius: 99px;
+      animation: loadSlide 1.2s ease-in-out infinite;
+    }
+
+    @keyframes loadSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
+    }
+
+    /* Network Banner & Pull-to-Refresh */
+    #offlineBanner {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--danger);
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 16px;
+    }
+
+    #offlineBanner.show { display: block; }
+
+    #ptrIndicator {
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-primary);
+      transition: height 0.2s ease;
+      background: var(--bg-surface);
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #DBEAFE, #EFF6FF);
+      color: var(--brand-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px var(--border-hairline);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .header-meta { min-width: 0; }
+
+    .header-brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand-primary);
+    }
+
+    .header-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .balance-pill {
+      background: var(--brand-soft);
+      border: 1px solid #DBEAFE;
+      color: var(--brand-primary-dark);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-pure);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: var(--bg-subtle);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #FFFFFF;
+    }
+
+    .notif-dot.show { display: flex; }
+
+    /* Views */
+    .view-container { padding: 16px; }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.22s ease;
+    }
+
+    .view-section.active { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .subview-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-pure);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+
+    .subview-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Balance Card */
+    .hero-card {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #2563EB 100%);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      color: #FFFFFF;
+      box-shadow: var(--shadow-brand);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+      top: -55px;
+      right: -35px;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .hero-label { font-size: 12px; color: rgba(255, 255, 255, 0.78); font-weight: 500; }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .hero-balance {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .hero-stat-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .hero-stat-label { font-size: 11px; color: rgba(255, 255, 255, 0.74); }
+    .hero-stat-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    /* Quick Actions */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+
+    .section-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .quick-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-pure);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 12px 4px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .quick-item:active { transform: scale(0.95); }
+
+    .quick-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quick-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-pure);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-soft {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563EB, #10B981);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* Watch Ads */
+    .ads-hero {
+      background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%);
+      border: 1px solid #DBEAFE;
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .ads-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .metric-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .metric-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+    .metric-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      padding: 12px 16px;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-brand);
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-soft {
+      background: var(--brand-soft);
+      color: var(--brand-primary-dark);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      width: auto;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 14px; }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 46px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 3px var(--brand-glow);
+    }
+
+    .search-wrap { position: relative; margin-bottom: 14px; }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+    }
+
+    .search-wrap input { padding-left: 40px; }
+
+    /* Platforms */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .platform-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .platform-card.selected {
+      border-color: var(--brand-primary);
+      background: var(--brand-soft);
+      box-shadow: 0 0 0 2px var(--brand-glow);
+    }
+
+    .platform-card:active { transform: scale(0.96); }
+
+    .platform-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .platform-name { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+
+    /* Chips */
+    .chip-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .chip-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--brand-primary);
+      color: #FFFFFF;
+      border-color: var(--brand-primary);
+    }
+
+    /* Services */
+    .service-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .service-card.selected {
+      border-color: var(--brand-primary);
+      box-shadow: 0 0 0 2px var(--brand-glow);
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .service-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .service-price { font-size: 14px; font-weight: 800; color: var(--brand-primary); white-space: nowrap; }
+
+    .service-desc {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .service-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-brand { background: var(--brand-soft); color: var(--brand-primary); }
+    .badge-neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+
+    .fav-btn { background: none; border: none; padding: 4px; cursor: pointer; color: var(--text-muted); }
+    .fav-btn.active { color: #EF4444; }
+
+    /* Payments */
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pay-card {
+      background: #FFFFFF;
+      border: 2px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pay-card.selected[data-method="bkash"] { border-color: var(--bkash); background: #FDF2F8; }
+    .pay-card.selected[data-method="nagad"] { border-color: var(--nagad); background: #FFF7ED; }
+    .pay-card.selected[data-method="rocket"] { border-color: var(--rocket); background: #FAF5FF; }
+
+    .pay-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    /* Order Stepper */
+    .tracker-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 12px;
+    }
+
+    .track-step { text-align: center; }
+
+    .track-bar {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      margin-bottom: 5px;
+    }
+
+    .track-step.done .track-bar { background: var(--success); }
+    .track-step.active .track-bar { background: var(--brand-primary); }
+    .track-label { font-size: 10px; font-weight: 600; color: var(--text-muted); }
+
+    .track-step.done .track-label,
+    .track-step.active .track-label { color: var(--text-primary); }
+
+    /* Profile */
+    .profile-hero {
+      text-align: center;
+      padding: 20px 16px;
+      background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      margin-bottom: 16px;
+    }
+
+    .profile-avatar-lg {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      font-size: 26px;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stats-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .seg-tab.active {
+      background: #FFFFFF;
+      color: var(--brand-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .list-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .faq-q {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: none;
+      padding: 13px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .faq-a {
+      display: none;
+      padding: 0 14px 13px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    .faq-item.open .faq-a { display: block; padding-top: 8px; }
+
+    /* Empty & Skeleton */
+    .empty-state {
+      text-align: center;
+      padding: 34px 18px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 18px;
+      margin: 8px 0;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 12px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: calc(var(--nav-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 200;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active { color: var(--brand-primary); }
+
+    .nav-pill {
+      width: 44px;
+      height: 28px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .nav-btn.active .nav-pill {
+      background: var(--brand-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+      animation: sheetUp 0.22s ease;
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Toast */
+    #toastBox {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideUp 0.2s ease;
+    }
+
+    .toast.success { background: #065F46; }
+    .toast.error { background: #991B1B; }
+    .toast.warning { background: #92400E; }
+
+    .gate-box {
+      padding: 28px 20px;
+      text-align: center;
+      margin: 24px 16px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 22px;
+      background: var(--bg-surface);
+    }
+
+    .small-muted { font-size: 12px; color: var(--text-muted); }
+    .divider { height: 1px; background: var(--border-hairline); margin: 14px 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="splashScreen">
+    <div class="splash-logo-wrap">
+      <div class="splash-pulse"></div>
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <div class="splash-brand">MT SMM ZONE</div>
+    <div class="splash-sub" id="splashStatus">Authenticating via Telegram...</div>
+    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastBox"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="appShell">
+    <div id="offlineBanner">No internet connection. Some actions are paused.</div>
+    <div id="ptrIndicator">Release to refresh...</div>
+
+    <!-- Header -->
+    <header class="top-header" id="topHeader" style="display:none;">
+      <div class="header-user">
+        <div id="headerAvatar" class="avatar">MT</div>
+        <div class="header-meta">
+          <div class="header-brand-tag">MT SMM ZONE</div>
+          <div class="header-name" id="headerName">Welcome</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="balance-pill" onclick="App.navigate('deposit')" title="Available Balance">
+          <span id="headerBalance">৳0.00</span>
+        </div>
+        <button class="icon-btn" onclick="App.openNotifications()" aria-label="Notifications">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-dot" id="notifBadge">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Gate Screen -->
+    <div id="gateContainer" style="display:none;"></div>
+
+    <!-- Main Views -->
+    <main class="view-container" id="mainViews" style="display:none;">
+
+      <!-- ================= HOME ================= -->
+      <section id="view-home" class="view-section active">
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">Available Balance</div>
+              <div class="hero-balance" id="dashBalance">৳0.00</div>
+            </div>
+            <div class="hero-badge">Verified Account</div>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat-item">
+              <div class="hero-stat-label">Today's Ad Earnings</div>
+              <div class="hero-stat-val" id="dashTodayEarn">৳0.00</div>
+            </div>
+            <div class="hero-stat-item">
+              <div class="hero-stat-label">Total Orders</div>
+              <div class="hero-stat-val" id="dashTotalOrders">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <div class="section-title">Quick Actions</div>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-item" onclick="App.navigate('services')">
+            <div class="quick-icon" style="background:#EFF6FF;color:#2563EB;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <span class="quick-label">Buy Services</span>
+          </button>
+
+          <button class="quick-item" onclick="App.navigate('ads')">
+            <div class="quick-icon" style="background:#ECFDF5;color:#059669;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <span class="quick-label">Watch Ads</span>
+          </button>
+
+          <button class="quick-item" onclick="App.navigate('deposit')">
+            <div class="quick-icon" style="background:#FDF2F8;color:#DB2777;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <span class="quick-label">Deposit</span>
+          </button>
+
+          <button class="quick-item" onclick="App.openMyOrders()">
+            <div class="quick-icon" style="background:#FFFBEB;color:#D97706;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <span class="quick-label">My Orders</span>
+          </button>
+
+          <button class="quick-item" onclick="App.navigate('help')">
+            <div class="quick-icon" style="background:#F5F3FF;color:#7C3AED;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <span class="quick-label">Support</span>
+          </button>
+        </div>
+
+        <!-- Daily Ad Progress -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div>
+              <div class="section-title">Daily Ad Rewards</div>
+              <div class="small-muted">Earn ৳0.50 per verified ad • Up to ৳5.00/day</div>
+            </div>
+            <span class="badge badge-success" id="homeAdsBadge">0/10</span>
+          </div>
+          <div class="progress-track" style="margin:10px 0;">
+            <div class="progress-fill" id="homeAdsProgress"></div>
+          </div>
+          <div class="list-row">
+            <span class="small-muted" id="homeAdsRemain">10 ads remaining today (BD Time)</span>
+            <button class="btn btn-soft btn-sm" onclick="App.navigate('ads')">Watch & Earn</button>
+          </div>
+        </div>
+
+        <!-- Live Latest Order Tracking -->
+        <div class="section-head">
+          <div class="section-title">Latest Order Tracking</div>
+          <button class="section-link" onclick="App.openMyOrders()">View All</button>
+        </div>
+        <div id="homeOrderTracker">
+          <div class="skeleton" style="height:104px;margin-bottom:14px;"></div>
+        </div>
+
+        <div id="homeAnnouncementBox"></div>
+      </section>
+
+      <!-- ================= WATCH ADS ================= -->
+      <section id="view-ads" class="view-section">
+        <div class="subview-header">
+          <button class="back-btn" onclick="App.navigate('home')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="subview-title">Watch Ads & Earn</div>
+        </div>
+
+        <div class="ads-hero">
+          <div class="list-row">
+            <div>
+              <div class="small-muted">Ads Watched Today</div>
+              <div style="font-size:24px;font-weight:800;font-family:'Plus Jakarta Sans';" id="adsCountText">0 / 10</div>
+            </div>
+            <span class="badge badge-brand" id="adsRewardRateBadge">৳0.50 / Ad</span>
+          </div>
+
+          <div class="progress-track" style="margin:12px 0;">
+            <div class="progress-fill" id="adsProgressFill"></div>
+          </div>
+
+          <div class="ads-metrics">
+            <div class="metric-box">
+              <div class="metric-label">Today's Earning</div>
+              <div class="metric-value" style="color:var(--success);" id="adsTodayEarn">৳0.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Remaining Earning</div>
+              <div class="metric-value" id="adsRemainEarn">৳5.00</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Remaining Ads</div>
+              <div class="metric-value" id="adsRemainCount">10</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Total Ad Earnings</div>
+              <div class="metric-value" id="adsTotalLifetime">৳0.00</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="watchAdBtn" onclick="AdManager.watchAd()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span id="watchAdBtnText">WATCH AD (+৳0.50)</span>
+          </button>
+          <div class="small-muted" style="text-align:center;margin-top:10px;" id="adStatusMsg">
+            Daily limit resets at 12:00 AM Bangladesh Time (GMT+6). Rewards are verified server-side.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="list-row" style="margin-bottom:8px;">
+            <div class="section-title">Monetag Ad Verification</div>
+            <span class="badge badge-neutral" id="monetagStatusBadge">Checking...</span>
+          </div>
+          <p class="small-muted" style="margin-bottom:10px;">
+            Powered by Monetag Rewarded Interstitial SDK with Server-to-Server (S2S) Postback verification. Rewards are issued only after Monetag confirms a <span class="mono">valued</span> completion event.
+          </p>
+          <div class="card-soft" style="font-size:12px;">
+            <div><strong>Active Zone ID:</strong> <span class="mono" id="uiZoneId">Not Set</span></div>
+            <div style="margin-top:4px;"><strong>Reward Rules:</strong> Max 10 ads/day • ৳0.50/ad • Max ৳5.00/day</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BUY SMM SERVICES ================= -->
+      <section id="view-services" class="view-section">
+        <div class="subview-header">
+          <button class="back-btn" onclick="App.navigate('home')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="subview-title">Buy SMM Services</div>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="form-input" id="serviceSearchInput" placeholder="Search services (e.g. TikTok Views, Followers)..." oninput="ServiceStore.onSearch(this.value)" />
+        </div>
+
+        <div class="chip-scroll">
+          <button class="chip active" id="chipAllPlatforms" onclick="ServiceStore.setFilterMode('all')">All Platforms</button>
+          <button class="chip" id="chipFavServices" onclick="ServiceStore.setFilterMode('favorites')">Saved Favorites</button>
+        </div>
+
+        <div class="platform-grid" id="platformGrid"></div>
+        <div class="chip-scroll" id="categoryChips"></div>
+
+        <div id="servicesList">
+          <div class="skeleton" style="height:110px;margin-bottom:10px;"></div>
+          <div class="skeleton" style="height:110px;"></div>
+        </div>
+
+        <div class="card" id="orderFormCard" style="display:none;border-color:var(--brand-primary);">
+          <div class="list-row" style="margin-bottom:10px;">
+            <div class="section-title">Place Order</div>
+            <button class="section-link" onclick="ServiceStore.clearSelection()">Change Service</button>
+          </div>
+
+          <div class="card-soft" style="margin-bottom:12px;">
+            <div style="font-weight:700;font-size:13px;" id="selServiceName">-</div>
+            <div class="small-muted" style="margin-top:3px;" id="selServiceLimits">Min: 0 • Max: 0 • Rate: ৳0/1k</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="orderLinkInput">Target Link / Username</label>
+            <input type="url" class="form-input" id="orderLinkInput" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="orderQtyInput">Quantity</label>
+            <input type="number" class="form-input" id="orderQtyInput" placeholder="Enter quantity" oninput="ServiceStore.recalcTotal()" />
+          </div>
+
+          <div class="card-soft" style="margin-bottom:14px;">
+            <div class="list-row">
+              <span class="small-muted">Estimated Total</span>
+              <span style="font-size:18px;font-weight:800;color:var(--brand-primary);" id="orderTotalCalc">৳0.00</span>
+            </div>
+            <div class="list-row" style="margin-top:4px;">
+              <span class="small-muted">Your Available Balance</span>
+              <span style="font-weight:700;" id="orderAvailBal">৳0.00</span>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="ServiceStore.promptConfirmOrder()">Review & Confirm Order</button>
+        </div>
+      </section>
+
+      <!-- ================= DEPOSIT ================= -->
+      <section id="view-deposit" class="view-section">
+        <div class="subview-header" style="margin-bottom:12px;">
+          <div class="subview-title">Add Balance (Deposit)</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:4px;">Step 1: Enter Deposit Amount</div>
+          <div class="small-muted" style="margin-bottom:12px;" id="depositRangeHint">Minimum ৳20 • Maximum ৳50,000</div>
+
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="number" class="form-input" id="depositAmountInput" placeholder="e.g. 100" oninput="DepositManager.onAmountChange()" />
+          </div>
+          <div class="chip-scroll" style="margin-bottom:0;">
+            <button class="chip" onclick="DepositManager.quickAmount(50)">৳50</button>
+            <button class="chip" onclick="DepositManager.quickAmount(100)">৳100</button>
+            <button class="chip" onclick="DepositManager.quickAmount(200)">৳200</button>
+            <button class="chip" onclick="DepositManager.quickAmount(500)">৳500</button>
+            <button class="chip" onclick="DepositManager.quickAmount(1000)">৳1000</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:12px;">Step 2: Choose Payment Method</div>
+          <div class="payment-grid">
+            <div class="pay-card selected" data-method="bkash" onclick="DepositManager.selectMethod('bkash')">
+              <div class="pay-logo" style="background:var(--bkash);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <span style="font-weight:700;font-size:13px;">bKash</span>
+            </div>
+
+            <div class="pay-card" data-method="nagad" onclick="DepositManager.selectMethod('nagad')">
+              <div class="pay-logo" style="background:var(--nagad);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+              </div>
+              <span style="font-weight:700;font-size:13px;">Nagad</span>
+            </div>
+
+            <div class="pay-card" data-method="rocket" onclick="DepositManager.selectMethod('rocket')">
+              <div class="pay-logo" style="background:var(--rocket);">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+              </div>
+              <span style="font-weight:700;font-size:13px;">Rocket</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:10px;">Step 3: Send Money & Submit TrxID</div>
+
+          <div class="card-soft" style="margin-bottom:12px;">
+            <div class="list-row">
+              <div>
+                <div class="small-muted" id="payMethodLabel">bKash Personal Number</div>
+                <div style="font-size:18px;font-weight:800;letter-spacing:0.03em;" class="mono" id="payAccountNumber">Loading...</div>
+              </div>
+              <button class="btn btn-soft btn-sm" onclick="DepositManager.copyNumber()">Copy</button>
+            </div>
+            <div class="divider"></div>
+            <div class="list-row">
+              <span class="small-muted">Amount to Send</span>
+              <span style="font-weight:800;color:var(--brand-primary);" id="paySummaryAmount">৳0.00</span>
+            </div>
+          </div>
+
+          <div style="background:var(--brand-soft);border-radius:12px;padding:12px;font-size:12px;color:var(--text-primary);margin-bottom:10px;" id="payInstructions">
+            Open your app, choose Send Money, transfer the exact amount to the number above, and enter your Transaction ID below.
+          </div>
+
+          <div style="background:var(--warning-bg);border:1px solid #FDE68A;border-radius:12px;padding:11px;font-size:12px;color:#92400E;margin-bottom:14px;">
+            <strong>Important Warning:</strong> Do not submit fake or duplicate Transaction IDs. Balance is added ONLY after Admin approval.
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="depositTrxInput">Transaction ID (TrxID)</label>
+            <input type="text" class="form-input mono" id="depositTrxInput" placeholder="e.g. BL78X92K1M" />
+          </div>
+
+          <button class="btn btn-primary" onclick="DepositManager.promptConfirm()">Step 4: Confirm Deposit</button>
+        </div>
+      </section>
+
+      <!-- ================= PROFILE ================= -->
+      <section id="view-profile" class="view-section">
+        <div class="profile-hero">
+          <div id="profileAvatarLg" class="avatar profile-avatar-lg">MT</div>
+          <h2 id="profileName" style="font-size:18px;font-weight:800;">User</h2>
+          <div class="small-muted" id="profileUsername">@username</div>
+          <div style="margin-top:8px;">
+            <span class="badge badge-neutral mono" id="profileTgId" onclick="App.copyText(App.state.user?.telegramId || '', 'Telegram ID copied!')">ID: —</span>
+          </div>
+        </div>
+
+        <div class="stats-4">
+          <div class="card" style="margin-bottom:0;padding:13px;">
+            <div class="metric-label">Current Balance</div>
+            <div class="metric-value" style="color:var(--brand-primary);" id="profBalance">৳0.00</div>
+          </div>
+          <div class="card" style="margin-bottom:0;padding:13px;">
+            <div class="metric-label">Total Deposited</div>
+            <div class="metric-value" id="profDeposited">৳0.00</div>
+          </div>
+          <div class="card" style="margin-bottom:0;padding:13px;">
+            <div class="metric-label">Total Orders</div>
+            <div class="metric-value" id="profOrders">0</div>
+          </div>
+          <div class="card" style="margin-bottom:0;padding:13px;">
+            <div class="metric-label">Total Spending</div>
+            <div class="metric-value" id="profSpent">৳0.00</div>
+          </div>
+        </div>
+
+        <div class="card" id="referralCard">
+          <div class="list-row" style="margin-bottom:6px;">
+            <div class="section-title">Referral Program</div>
+            <span class="badge badge-warning" id="refStatusBadge">Configurable</span>
+          </div>
+          <p class="small-muted" id="refDescText">
+            Referral rewards are paused until configured in the Admin App.
+          </p>
+          <div id="refActiveBox" style="display:none;margin-top:10px;">
+            <div class="list-row card-soft">
+              <span class="small-muted mono" id="refLinkText" style="overflow:hidden;text-overflow:ellipsis;">-</span>
+              <button class="btn btn-soft btn-sm" onclick="App.copyRefLink()">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="seg-tabs">
+          <button class="seg-tab active" data-ptab="orders" onclick="ProfileView.switchTab('orders')">Orders</button>
+          <button class="seg-tab" data-ptab="deposits" onclick="ProfileView.switchTab('deposits')">Deposits</button>
+          <button class="seg-tab" data-ptab="ledger" onclick="ProfileView.switchTab('ledger')">Ledger</button>
+          <button class="seg-tab" data-ptab="support" onclick="ProfileView.switchTab('support')">Support</button>
+        </div>
+
+        <div id="profileTabContent"></div>
+      </section>
+
+      <!-- ================= HELP CENTER ================= -->
+      <section id="view-help" class="view-section">
+        <div class="subview-header">
+          <button class="back-btn" onclick="App.navigate('home')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="subview-title">Support & Help Center</div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">Need Direct Assistance?</div>
+          <p class="small-muted" style="margin-bottom:12px;">Contact our official MT SMM ZONE admin team on Telegram for deposit or order inquiries.</p>
+          <button class="btn btn-primary" onclick="App.openSupportLink()">Contact Admin on Telegram</button>
+        </div>
+
+        <div class="section-title" style="margin:14px 0 10px;">How-To Guides & FAQ</div>
+        <div id="helpFaqList"></div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" style="display:none;">
+      <button class="nav-btn active" data-nav="home" onclick="App.navigate('home')">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span>HOME</span>
+      </button>
+
+      <button class="nav-btn" data-nav="deposit" onclick="App.navigate('deposit')">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span>DEPOSIT</span>
+      </button>
+
+      <button class="nav-btn" data-nav="profile" onclick="App.navigate('profile')">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <span>PROFILE</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this) Modal.close('confirmModal')">
+    <div class="modal-sheet">
+      <div class="section-title" style="font-size:17px;margin-bottom:8px;" id="confirmTitle">Confirm Action</div>
+      <div id="confirmBody" style="font-size:13px;color:var(--text-secondary);margin-bottom:18px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button class="btn btn-outline" onclick="Modal.close('confirmModal')">Cancel</button>
+        <button class="btn btn-primary" id="confirmProceedBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div class="modal-backdrop" id="notifModal" onclick="if(event.target===this) Modal.close('notifModal')">
+    <div class="modal-sheet">
+      <div class="list-row" style="margin-bottom:14px;">
+        <div class="section-title" style="font-size:17px;">Notifications</div>
+        <button class="section-link" onclick="Modal.close('notifModal')">Close</button>
+      </div>
+      <div id="notifList"></div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. MT SMM ZONE CONFIGURATION (PRE-CONFIGURED WITH YOUR FIREBASE PROJECT)
+     *************************************************************************/
+    const MT_CONFIG = {
+      FIREBASE: {
+        apiKey: "AIzaSyDJGwyyX9y9ul4HA1uwMHkUCJguWrhM-_0",
+        authDomain: "mt-smm-zone.firebaseapp.com",
+        databaseURL: "https://mt-smm-zone-default-rtdb.firebaseio.com",
+        projectId: "mt-smm-zone",
+        storageBucket: "mt-smm-zone.firebasestorage.app",
+        messagingSenderId: "757564988285",
+        appId: "1:757564988285:web:c19088206274e1b7d38a14",
+        measurementId: "G-1X1SN4SX0W"
+      },
+      // Secure Cloud Functions Backend URL for project "mt-smm-zone"
+      BACKEND_API_URL: "https://us-central1-mt-smm-zone.cloudfunctions.net/api",
+      // Optional default Monetag Zone ID (also configurable dynamically in Firestore settings/public)
+      MONETAG_ZONE_ID: ""
+    };
+
+    /*************************************************************************
+     * 2. UTILITIES & HELPERS
+     *************************************************************************/
+    const Utils = {
+      escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      },
+      money(num) {
+        const n = Number(num || 0);
+        return "৳" + n.toFixed(2);
+      },
+      formatDate(ts) {
+        if (!ts) return "—";
+        const d = ts.toDate ? ts.toDate() : new Date(ts);
+        return d.toLocaleString("en-GB", {
+          timeZone: "Asia/Dhaka",
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      },
+      haptic(type = "light") {
+        try {
+          if (window.Telegram?.WebApp?.HapticFeedback) {
+            if (["success", "warning", "error"].includes(type)) {
+              window.Telegram.WebApp.HapticFeedback.notificationOccurred(type);
+            } else {
+              window.Telegram.WebApp.HapticFeedback.impactOccurred(type);
+            }
+          }
+        } catch (_) {}
+      },
+      toast(msg, type = "info") {
+        const box = document.getElementById("toastBox");
+        const el = document.createElement("div");
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      },
+      uuid() {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        return "req_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+      }
+    };
+
+    const Modal = {
+      open(id) { document.getElementById(id).classList.add("show"); },
+      close(id) { document.getElementById(id).classList.remove("show"); },
+      confirm(title, htmlBody, onConfirm) {
+        document.getElementById("confirmTitle").textContent = title;
+        document.getElementById("confirmBody").innerHTML = htmlBody;
+        const btn = document.getElementById("confirmProceedBtn");
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(newBtn, btn);
+        newBtn.addEventListener("click", async () => {
+          newBtn.disabled = true;
+          newBtn.textContent = "Processing...";
+          try {
+            await onConfirm();
+          } catch (err) {
+            Utils.toast(err.message || "Action failed.", "error");
+          } finally {
+            newBtn.disabled = false;
+            newBtn.textContent = "Confirm";
+            Modal.close("confirmModal");
+          }
+        });
+        Modal.open("confirmModal");
+      }
+    };
+
+    /*************************************************************************
+     * 3. CORE APPLICATION & FIREBASE REAL-TIME SYNC
+     *************************************************************************/
+    const App = {
+      db: null,
+      auth: null,
+      analytics: null,
+      unsubs: [],
+      state: {
+        currentView: "home",
+        user: null,
+        settings: {
+          adRewardAmount: 0.50,
+          dailyAdLimit: 10,
+          minDeposit: 20,
+          maxDeposit: 50000,
+          supportTelegram: "",
+          monetagZoneId: "",
+          paymentMethods: {
+            bkash: { enabled: true, number: "Not Configured", label: "bKash Personal", instructions: "Send Money to this number." },
+            nagad: { enabled: true, number: "Not Configured", label: "Nagad Personal", instructions: "Send Money to this number." },
+            rocket: { enabled: true, number: "Not Configured", label: "Rocket Personal", instructions: "Send Money to this number." }
+          },
+          referral: { enabled: false, bonusText: "" }
+        },
+        services: [],
+        orders: [],
+        deposits: [],
+        ledger: [],
+        notifications: [],
+        announcements: []
+      },
+
+      async init() {
+        this.setupNetworkWatcher();
+        this.setupPullToRefresh();
+
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          try {
+            tg.setHeaderColor("#FFFFFF");
+            tg.setBackgroundColor("#FFFFFF");
+          } catch (_) {}
+        }
+
+        // Initialize Firebase immediately with your mt-smm-zone project
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(MT_CONFIG.FIREBASE);
+          }
+          this.auth = firebase.auth();
+          this.db = firebase.firestore();
+          try {
+            this.analytics = firebase.analytics();
+          } catch (_) {}
+        } catch (fbErr) {
+          this.showGate("Firebase Initialization Error", fbErr.message);
+          return;
+        }
+
+        // Strict Telegram Mini App verification
+        if (!tg || !tg.initData) {
+          this.showGate(
+            "Open Inside Telegram",
+            "MT SMM ZONE requires verified Telegram authentication. Please open this Mini App directly inside your Telegram Bot."
+          );
+          return;
+        }
+
+        try {
+          document.getElementById("splashStatus").textContent = "Verifying Telegram signature...";
+          const authData = await this.apiFetch("/auth/telegram", {
+            method: "POST",
+            body: JSON.stringify({ initData: tg.initData }),
+            skipAuth: true
+          });
+
+          document.getElementById("splashStatus").textContent = "Loading your wallet & services...";
+          await this.auth.signInWithCustomToken(authData.customToken);
+
+          this.bindRealtimeListeners(authData.telegramId);
+          this.renderHelpFaqs();
+
+          const savedTab = sessionStorage.getItem("mt_last_tab");
+          if (savedTab && ["home", "deposit", "profile"].includes(savedTab)) {
+            this.navigate(savedTab, false);
+          }
+
+          document.getElementById("topHeader").style.display = "flex";
+          document.getElementById("mainViews").style.display = "block";
+          document.getElementById("bottomNav").style.display = "grid";
+          setTimeout(() => document.getElementById("splashScreen").classList.add("hidden"), 250);
+        } catch (err) {
+          console.error(err);
+          this.showGate(
+            "Backend Connection Required",
+            (err.message || "Could not verify Telegram session.") +
+            " — Make sure Firebase Cloud Functions (api) are deployed on project mt-smm-zone."
+          );
+        }
+      },
+
+      showGate(title, message) {
+        document.getElementById("splashScreen").classList.add("hidden");
+        const gate = document.getElementById("gateContainer");
+        gate.style.display = "block";
+        gate.innerHTML = `
+          <div class="gate-box">
+            <div class="empty-icon" style="background:#EFF6FF;color:#2563EB;margin-bottom:14px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h2 style="font-size:18px;font-weight:800;margin-bottom:8px;">${Utils.escapeHtml(title)}</h2>
+            <p class="small-muted" style="margin-bottom:16px;">${Utils.escapeHtml(message)}</p>
+            <button class="btn btn-primary" onclick="location.reload()">Retry</button>
+          </div>
+        `;
+      },
+
+      async apiFetch(path, options = {}) {
+        const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+        if (!options.skipAuth && this.auth?.currentUser) {
+          const idToken = await this.auth.currentUser.getIdToken();
+          headers["Authorization"] = `Bearer ${idToken}`;
+        }
+        const res = await fetch(MT_CONFIG.BACKEND_API_URL + path, { ...options, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+        return data;
+      },
+
+      bindRealtimeListeners(tgId) {
+        this.unsubs.forEach((u) => u());
+        this.unsubs = [];
+        const onErr = (err) => console.warn("Firestore listener warning:", err.message);
+
+        this.unsubs.push(
+          this.db.collection("users").doc(tgId).onSnapshot((doc) => {
+            if (doc.exists) {
+              this.state.user = { id: doc.id, ...doc.data() };
+              this.renderUserUI();
+              AdManager.render();
+              ProfileView.render();
+            }
+          }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("settings").doc("public").onSnapshot((doc) => {
+            if (doc.exists) {
+              this.state.settings = { ...this.state.settings, ...doc.data() };
+            }
+            AdManager.initMonetagSdk();
+            AdManager.render();
+            DepositManager.render();
+            this.renderReferral();
+          }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("services").where("active", "==", true).onSnapshot((snap) => {
+            this.state.services = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            ServiceStore.render();
+          }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("orders")
+            .where("userId", "==", tgId)
+            .orderBy("createdAt", "desc")
+            .limit(30)
+            .onSnapshot((snap) => {
+              this.state.orders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              this.renderLatestOrderTracker();
+              ProfileView.renderIfActive("orders");
+            }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("deposits")
+            .where("userId", "==", tgId)
+            .orderBy("createdAt", "desc")
+            .limit(30)
+            .onSnapshot((snap) => {
+              this.state.deposits = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              ProfileView.renderIfActive("deposits");
+            }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("ledger")
+            .where("userId", "==", tgId)
+            .orderBy("createdAt", "desc")
+            .limit(40)
+            .onSnapshot((snap) => {
+              this.state.ledger = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              ProfileView.renderIfActive("ledger");
+            }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("users").doc(tgId).collection("notifications")
+            .orderBy("createdAt", "desc")
+            .limit(25)
+            .onSnapshot((snap) => {
+              this.state.notifications = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              this.renderNotifications();
+            }, onErr)
+        );
+
+        this.unsubs.push(
+          this.db.collection("announcements")
+            .where("active", "==", true)
+            .orderBy("createdAt", "desc")
+            .limit(3)
+            .onSnapshot((snap) => {
+              this.state.announcements = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+              this.renderAnnouncements();
+            }, onErr)
+        );
+      },
+
+      renderUserUI() {
+        const u = this.state.user;
+        if (!u) return;
+        const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ") || "Telegram User";
+        const initials = (u.firstName?.[0] || "M") + (u.lastName?.[0] || "T");
+
+        const setAvatar = (el) => {
+          if (u.photoUrl) {
+            el.innerHTML = `<img src="${Utils.escapeHtml(u.photoUrl)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.textContent='${Utils.escapeHtml(initials.toUpperCase())}'" />`;
+          } else {
+            el.textContent = initials.toUpperCase();
+          }
+        };
+
+        setAvatar(document.getElementById("headerAvatar"));
+        setAvatar(document.getElementById("profileAvatarLg"));
+
+        document.getElementById("headerName").textContent = fullName;
+        document.getElementById("headerBalance").textContent = Utils.money(u.balance);
+        document.getElementById("dashBalance").textContent = Utils.money(u.balance);
+
+        const todayDhaka = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+        const isToday = u.lastAdDateDhaka === todayDhaka;
+        const todayEarn = isToday ? (u.todayAdEarnings || 0) : 0;
+        const todayAds = isToday ? (u.todayAdsCount || 0) : 0;
+        const limit = this.state.settings.dailyAdLimit || 10;
+
+        document.getElementById("dashTodayEarn").textContent = Utils.money(todayEarn);
+        document.getElementById("dashTotalOrders").textContent = u.totalOrders || 0;
+        document.getElementById("homeAdsBadge").textContent = `${todayAds}/${limit}`;
+        document.getElementById("homeAdsProgress").style.width = `${Math.min(100, (todayAds / limit) * 100)}%`;
+        document.getElementById("homeAdsRemain").textContent =
+          todayAds >= limit ? "Daily limit reached! Resets at 12:00 AM BD." : `${limit - todayAds} ads remaining today (BD Time)`;
+
+        document.getElementById("orderAvailBal").textContent = Utils.money(u.balance);
+      },
+
+      renderLatestOrderTracker() {
+        const box = document.getElementById("homeOrderTracker");
+        const latest = this.state.orders[0];
+        if (!latest) {
+          box.innerHTML = `
+            <div class="empty-state" style="padding:22px 14px;">
+              <div class="small-muted">No orders yet. Explore our SMM Marketplace to boost your social media!</div>
+            </div>
+          `;
+          return;
+        }
+        const status = (latest.status || "PENDING").toUpperCase();
+        const stepIdx = status === "COMPLETED" ? 4 : status === "IN_PROGRESS" ? 3 : status === "PROCESSING" ? 2 : 1;
+        const labels = ["Pending", "Processing", "In Progress", "Completed"];
+
+        box.innerHTML = `
+          <div class="card">
+            <div class="list-row">
+              <div style="font-weight:700;font-size:13px;">${Utils.escapeHtml(latest.serviceName || "SMM Order")}</div>
+              <span class="badge ${status === "COMPLETED" ? "badge-success" : status.includes("FAIL") || status === "CANCELED" ? "badge-danger" : "badge-brand"}">${Utils.escapeHtml(status)}</span>
+            </div>
+            <div class="small-muted" style="margin-top:4px;">Qty: ${latest.quantity} • ${Utils.money(latest.totalPrice)} • #${Utils.escapeHtml(latest.externalOrderId || latest.id.slice(0, 8))}</div>
+            <div class="tracker-steps">
+              ${labels.map((lbl, idx) => {
+                const sNum = idx + 1;
+                const cls = sNum < stepIdx ? "done" : sNum === stepIdx ? "active" : "";
+                return `<div class="track-step ${cls}"><div class="track-bar"></div><div class="track-label">${lbl}</div></div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      },
+
+      renderAnnouncements() {
+        const box = document.getElementById("homeAnnouncementBox");
+        if (!this.state.announcements.length) {
+          box.innerHTML = "";
+          return;
+        }
+        const a = this.state.announcements[0];
+        box.innerHTML = `
+          <div class="card" style="background:var(--brand-soft);border-color:#BFDBFE;">
+            <div class="list-row" style="margin-bottom:4px;">
+              <span class="badge badge-brand">Announcement</span>
+              <span class="small-muted">${Utils.formatDate(a.createdAt)}</span>
+            </div>
+            <div style="font-weight:700;font-size:13px;">${Utils.escapeHtml(a.title)}</div>
+            <div class="small-muted" style="color:var(--text-secondary);margin-top:2px;">${Utils.escapeHtml(a.message)}</div>
+          </div>
+        `;
+      },
+
+      renderReferral() {
+        const ref = this.state.settings.referral || { enabled: false };
+        const badge = document.getElementById("refStatusBadge");
+        const desc = document.getElementById("refDescText");
+        const box = document.getElementById("refActiveBox");
+
+        if (ref.enabled && this.state.user?.referralCode) {
+          badge.className = "badge badge-success";
+          badge.textContent = "Active";
+          desc.textContent = ref.bonusText || "Invite friends and earn referral rewards.";
+          box.style.display = "block";
+          document.getElementById("refLinkText").textContent = ref.botUsername
+            ? `https://t.me/${ref.botUsername}?start=${this.state.user.referralCode}`
+            : `Code: ${this.state.user.referralCode}`;
+        } else {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Coming Soon";
+          desc.textContent = "Referral rewards are paused until configured by the Admin App.";
+          box.style.display = "none";
+        }
+      },
+
+      renderNotifications() {
+        const all = [
+          ...this.state.announcements.map((a) => ({
+            title: a.title,
+            message: a.message,
+            read: true,
+            createdAt: a.createdAt
+          })),
+          ...this.state.notifications
+        ];
+
+        const unread = this.state.notifications.filter((n) => !n.read).length;
+        const badge = document.getElementById("notifBadge");
+        badge.textContent = unread;
+        badge.classList.toggle("show", unread > 0);
+
+        const list = document.getElementById("notifList");
+        if (!all.length) {
+          list.innerHTML = `<div class="empty-state"><div class="small-muted">No notifications yet.</div></div>`;
+          return;
+        }
+        list.innerHTML = all.map((n) => `
+          <div class="list-item" style="${!n.read ? "border-color:var(--brand-primary);background:var(--brand-soft);" : ""}">
+            <div class="list-row">
+              <strong style="font-size:13px;">${Utils.escapeHtml(n.title)}</strong>
+              <span class="small-muted">${Utils.formatDate(n.createdAt)}</span>
+            </div>
+            <div class="small-muted" style="margin-top:4px;color:var(--text-secondary);">${Utils.escapeHtml(n.message)}</div>
+          </div>
+        `).join("");
+      },
+
+      async openNotifications() {
+        Modal.open("notifModal");
+        if (this.state.notifications.some((n) => !n.read)) {
+          this.apiFetch("/user/mark-notifications-read", { method: "POST" }).catch(() => {});
+        }
+      },
+
+      navigate(view, save = true) {
+        Utils.haptic("light");
+        document.querySelectorAll(".view-section").forEach((s) => s.classList.remove("active"));
+        const target = document.getElementById(`view-${view}`);
+        if (target) target.classList.add("active");
+
+        const navKey = ["home", "deposit", "profile"].includes(view) ? view : "home";
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.nav === navKey);
+        });
+        if (save && ["home", "deposit", "profile"].includes(view)) {
+          sessionStorage.setItem("mt_last_tab", view);
+        }
+        this.state.currentView = view;
+        window.scrollTo({ top: 0, behavior: "instant" });
+      },
+
+      openMyOrders() {
+        this.navigate("profile");
+        ProfileView.switchTab("orders");
+      },
+
+      openSupportLink() {
+        const link = this.state.settings.supportTelegram;
+        if (!link) {
+          Utils.toast("Support link will be configured by Admin soon.", "warning");
+          return;
+        }
+        if (window.Telegram?.WebApp?.openTelegramLink && link.startsWith("https://t.me/")) {
+          window.Telegram.WebApp.openTelegramLink(link);
+        } else {
+          window.open(link, "_blank");
+        }
+      },
+
+      copyText(text, successMsg = "Copied!") {
+        navigator.clipboard.writeText(text).then(() => {
+          Utils.haptic("success");
+          Utils.toast(successMsg, "success");
+        }).catch(() => Utils.toast("Could not copy automatically.", "error"));
+      },
+
+      copyRefLink() {
+        this.copyText(document.getElementById("refLinkText").textContent, "Referral link copied!");
+      },
+
+      renderHelpFaqs() {
+        const faqs = [
+          { q: "How do I earn from Watch Ads?", a: "Go to Watch Ads, tap WATCH AD, and view the full ad until it completes. You earn ৳0.50 per verified ad up to 10 ads (৳5.00) daily. Limits reset at 12:00 AM Bangladesh time." },
+          { q: "How do I deposit with bKash, Nagad, or Rocket?", a: "Open DEPOSIT, enter your amount, select bKash/Nagad/Rocket, copy the official payment number, send money, and submit your exact Transaction ID. Admin approves deposits shortly." },
+          { q: "How do I buy SMM services?", a: "Tap Buy Services, select a platform (TikTok, Telegram, YouTube, Instagram, Facebook), choose a category and service, paste your link and quantity, and confirm." },
+          { q: "How can I check my order status?", a: "View live tracking on the Home screen or open Profile -> Orders. Tap Refresh Status to sync the latest progress from our SMM server." }
+        ];
+        document.getElementById("helpFaqList").innerHTML = faqs.map((f, i) => `
+          <div class="faq-item ${i === 0 ? "open" : ""}" onclick="this.classList.toggle('open')">
+            <button class="faq-q">${Utils.escapeHtml(f.q)} <span>+</span></button>
+            <div class="faq-a">${Utils.escapeHtml(f.a)}</div>
+          </div>
+        `).join("");
+      },
+
+      setupNetworkWatcher() {
+        const banner = document.getElementById("offlineBanner");
+        const update = () => banner.classList.toggle("show", !navigator.onLine);
+        window.addEventListener("online", update);
+        window.addEventListener("offline", update);
+        update();
+      },
+
+      setupPullToRefresh() {
+        let startY = 0;
+        let pulling = false;
+        const ptr = document.getElementById("ptrIndicator");
+        window.addEventListener("touchstart", (e) => {
+          if (window.scrollY === 0) {
+            startY = e.touches[0].clientY;
+            pulling = true;
+          }
+        }, { passive: true });
+        window.addEventListener("touchmove", (e) => {
+          if (!pulling) return;
+          const dist = e.touches[0].clientY - startY;
+          if (dist > 35 && window.scrollY === 0) {
+            ptr.style.height = Math.min(48, dist * 0.45) + "px";
+          }
+        }, { passive: true });
+        window.addEventListener("touchend", () => {
+          if (!pulling) return;
+          pulling = false;
+          if (parseInt(ptr.style.height || "0", 10) >= 38) {
+            ptr.textContent = "Refreshing...";
+            setTimeout(() => {
+              ptr.style.height = "0px";
+              ptr.textContent = "Release to refresh...";
+              Utils.toast("Synced latest data", "success");
+            }, 600);
+          } else {
+            ptr.style.height = "0px";
+          }
+        });
+      }
+    };
+
+    /*************************************************************************
+     * 4. MONETAG REWARDED ADS MANAGER (S2S VERIFIED)
+     *************************************************************************/
+    const AdManager = {
+      sdkLoadedZone: null,
+      busy: false,
+
+      getActiveZoneId() {
+        const sZone = App.state.settings.monetagZoneId;
+        if (sZone) return String(sZone).trim();
+        if (MT_CONFIG.MONETAG_ZONE_ID) return String(MT_CONFIG.MONETAG_ZONE_ID).trim();
+        return "";
+      },
+
+      initMonetagSdk() {
+        const zoneId = this.getActiveZoneId();
+        document.getElementById("uiZoneId").textContent = zoneId || "Not Configured";
+        const badge = document.getElementById("monetagStatusBadge");
+
+        if (!zoneId) {
+          badge.className = "badge badge-warning";
+          badge.textContent = "Zone Missing";
+          return;
+        }
+        if (this.sdkLoadedZone === zoneId) return;
+
+        const existing = document.getElementById("monetag-sdk-script");
+        if (existing) existing.remove();
+
+        const script = document.createElement("script");
+        script.id = "monetag-sdk-script";
+        script.src = "https://libtl.com/sdk.js";
+        script.setAttribute("data-zone", zoneId);
+        script.setAttribute("data-sdk", `show_${zoneId}`);
+        script.onload = () => {
+          this.sdkLoadedZone = zoneId;
+          badge.className = "badge badge-success";
+          badge.textContent = "SDK Ready";
+        };
+        script.onerror = () => {
+          badge.className = "badge badge-danger";
+          badge.textContent = "SDK Blocked";
+        };
+        document.head.appendChild(script);
+      },
+
+      render() {
+        const u = App.state.user;
+        if (!u) return;
+        const limit = App.state.settings.dailyAdLimit || 10;
+        const reward = App.state.settings.adRewardAmount || 0.50;
+        const maxDaily = limit * reward;
+
+        const todayDhaka = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+        const isToday = u.lastAdDateDhaka === todayDhaka;
+        const count = isToday ? (u.todayAdsCount || 0) : 0;
+        const earn = isToday ? (u.todayAdEarnings || 0) : 0;
+
+        document.getElementById("adsCountText").textContent = `${count} / ${limit}`;
+        document.getElementById("adsRewardRateBadge").textContent = `${Utils.money(reward)} / Ad`;
+        document.getElementById("adsProgressFill").style.width = `${Math.min(100, (count / limit) * 100)}%`;
+        document.getElementById("adsTodayEarn").textContent = Utils.money(earn);
+        document.getElementById("adsRemainEarn").textContent = Utils.money(Math.max(0, maxDaily - earn));
+        document.getElementById("adsRemainCount").textContent = Math.max(0, limit - count);
+        document.getElementById("adsTotalLifetime").textContent = Utils.money(u.totalAdEarnings || 0);
+
+        const btn = document.getElementById("watchAdBtn");
+        const btnText = document.getElementById("watchAdBtnText");
+        if (count >= limit) {
+          btn.disabled = true;
+          btnText.textContent = "Daily Limit Reached (10/10)";
+        } else if (!this.busy) {
+          btn.disabled = false;
+          btnText.textContent = `WATCH AD (+${Utils.money(reward)})`;
+        }
+      },
+
+      async watchAd() {
+        if (this.busy) return;
+        const zoneId = this.getActiveZoneId();
+        const showFn = window[`show_${zoneId}`];
+
+        if (!zoneId || typeof showFn !== "function") {
+          Utils.toast("Monetag Zone ID is not configured or blocked by an ad-blocker.", "error");
+          return;
+        }
+
+        const btn = document.getElementById("watchAdBtn");
+        const btnText = document.getElementById("watchAdBtnText");
+        const statusMsg = document.getElementById("adStatusMsg");
+
+        this.busy = true;
+        btn.disabled = true;
+        btnText.textContent = "Preparing Verified Ad...";
+
+        try {
+          const session = await App.apiFetch("/ads/start-session", { method: "POST" });
+          const ymid = session.ymid;
+
+          btnText.textContent = "Loading Monetag Ad...";
+          await showFn({ type: "preload", ymid, requestVar: "watch_ads_earn" }).catch(() => {});
+          btnText.textContent = "Showing Ad...";
+
+          const result = await showFn({ ymid, requestVar: "watch_ads_earn" });
+
+          if (!result || result.reward_event_type !== "valued") {
+            Utils.haptic("warning");
+            Utils.toast("Ad was closed early or not valued. No reward issued.", "warning");
+            statusMsg.textContent = "Ad event was non-valued. Please watch the full ad to earn.";
+            return;
+          }
+
+          btnText.textContent = "Verifying S2S Postback...";
+          let credited = false;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            await new Promise((r) => setTimeout(r, 1500));
+            const check = await App.apiFetch(`/ads/session-status?ymid=${encodeURIComponent(ymid)}`);
+            if (check.status === "credited") {
+              credited = true;
+              break;
+            }
+            if (check.status === "non_valued" || check.status === "limit_reached") {
+              throw new Error("Ad verification rejected by server.");
+            }
+          }
+
+          if (credited) {
+            Utils.haptic("success");
+            Utils.toast(`Verified! +${Utils.money(App.state.settings.adRewardAmount || 0.5)} added to wallet.`, "success");
+            statusMsg.textContent = "Reward verified via Monetag S2S Postback and credited!";
+          } else {
+            Utils.toast("Ad completed! Waiting for Monetag S2S postback confirmation.", "warning");
+            statusMsg.textContent = "If reward does not appear in a few seconds, check Monetag Postback URL setup.";
+          }
+        } catch (err) {
+          Utils.haptic("error");
+          Utils.toast(err.message || "Failed to load advertisement.", "error");
+          statusMsg.textContent = err.message || "Ad failed to load. Please try again.";
+        } finally {
+          this.busy = false;
+          this.render();
+        }
+      }
+    };
+
+    /*************************************************************************
+     * 5. SMM SERVICE MARKETPLACE
+     *************************************************************************/
+    const ServiceStore = {
+      selectedPlatform: "ALL",
+      selectedCategory: "ALL",
+      filterMode: "all",
+      searchQuery: "",
+      selectedService: null,
+
+      platformsMeta: {
+        TikTok: { color: "#0F172A", bg: "#F1F5F9", svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>` },
+        Telegram: { color: "#0284C7", bg: "#E0F2FE", svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>` },
+        YouTube: { color: "#DC2626", bg: "#FEE2E2", svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>` },
+        Instagram: { color: "#DB2777", bg: "#FCE7F3", svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>` },
+        Facebook: { color: "#2563EB", bg: "#DBEAFE", svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` }
+      },
+
+      setFilterMode(mode) {
+        this.filterMode = mode;
+        document.getElementById("chipAllPlatforms").classList.toggle("active", mode === "all");
+        document.getElementById("chipFavServices").classList.toggle("active", mode === "favorites");
+        this.render();
+      },
+
+      selectPlatform(p) {
+        this.selectedPlatform = this.selectedPlatform === p ? "ALL" : p;
+        this.selectedCategory = "ALL";
+        this.render();
+      },
+
+      selectCategory(c) {
+        this.selectedCategory = c;
+        this.render();
+      },
+
+      onSearch(q) {
+        this.searchQuery = q.trim().toLowerCase();
+        this.render();
+      },
+
+      async toggleFavorite(serviceId, e) {
+        e.stopPropagation();
+        try {
+          await App.apiFetch("/user/toggle-favorite", {
+            method: "POST",
+            body: JSON.stringify({ serviceId })
+          });
+          Utils.haptic("light");
+        } catch (err) {
+          Utils.toast(err.message, "error");
+        }
+      },
+
+      selectService(id) {
+        const srv = App.state.services.find((s) => s.id === id);
+        if (!srv) return;
+        this.selectedService = srv;
+        document.getElementById("orderFormCard").style.display = "block";
+        document.getElementById("selServiceName").textContent = srv.name;
+        document.getElementById("selServiceLimits").textContent =
+          `Min: ${srv.min} • Max: ${srv.max} • Rate: ${Utils.money(srv.rate)} / 1,000`;
+        document.getElementById("orderQtyInput").value = srv.min;
+        document.getElementById("orderAvailBal").textContent = Utils.money(App.state.user?.balance || 0);
+        this.recalcTotal();
+        this.render();
+        document.getElementById("orderFormCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      },
+
+      clearSelection() {
+        this.selectedService = null;
+        document.getElementById("orderFormCard").style.display = "none";
+        this.render();
+      },
+
+      recalcTotal() {
+        const srv = this.selectedService;
+        if (!srv) return;
+        const qty = Number(document.getElementById("orderQtyInput").value || 0);
+        const total = (qty / 1000) * Number(srv.rate || 0);
+        document.getElementById("orderTotalCalc").textContent = Utils.money(total);
+      },
+
+      promptConfirmOrder() {
+        const srv = this.selectedService;
+        if (!srv) return;
+        const link = document.getElementById("orderLinkInput").value.trim();
+        const qty = parseInt(document.getElementById("orderQtyInput").value, 10);
+
+        if (!link || link.length < 4) {
+          Utils.toast("Please enter a valid target link or username.", "warning");
+          return;
+        }
+        if (!Number.isInteger(qty) || qty < srv.min || qty > srv.max) {
+          Utils.toast(`Quantity must be between ${srv.min} and ${srv.max}.`, "warning");
+          return;
+        }
+        const total = Number(((qty / 1000) * Number(srv.rate)).toFixed(4));
+        if ((App.state.user?.balance || 0) < total) {
+          Utils.toast("Insufficient balance. Please deposit first.", "error");
+          return;
+        }
+
+        const reqId = Utils.uuid();
+        Modal.confirm(
+          "Confirm SMM Order",
+          `
+            <div class="card-soft">
+              <div><strong>Service:</strong> ${Utils.escapeHtml(srv.name)}</div>
+              <div style="margin-top:4px;"><strong>Quantity:</strong> ${qty}</div>
+              <div style="margin-top:4px;word-break:break-all;"><strong>Link:</strong> ${Utils.escapeHtml(link)}</div>
+              <div style="margin-top:8px;font-size:15px;"><strong>Total Charge:</strong> <span style="color:var(--brand-primary);font-weight:800;">${Utils.money(total)}</span></div>
+            </div>
+          `,
+          async () => {
+            const res = await App.apiFetch("/orders/place", {
+              method: "POST",
+              body: JSON.stringify({
+                serviceId: srv.id,
+                link,
+                quantity: qty,
+                clientRequestId: reqId
+              })
+            });
+            Utils.haptic("success");
+            Utils.toast(`Order #${res.externalOrderId || res.orderId} placed!`, "success");
+            document.getElementById("orderLinkInput").value = "";
+            this.clearSelection();
+            App.openMyOrders();
+          }
+        );
+      },
+
+      render() {
+        const services = App.state.services || [];
+        const favs = App.state.user?.favoriteServices || [];
+
+        const knownPlatforms = ["TikTok", "Telegram", "YouTube", "Instagram", "Facebook"];
+        const dynamicPlatforms = [...new Set(services.map((s) => s.platform).filter(Boolean))];
+        const allPlatforms = [...new Set([...knownPlatforms, ...dynamicPlatforms])];
+
+        document.getElementById("platformGrid").innerHTML = allPlatforms.map((p) => {
+          const meta = this.platformsMeta[p] || {
+            color: "#2563EB",
+            bg: "#EFF6FF",
+            svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>`
+          };
+          const selected = this.selectedPlatform === p ? "selected" : "";
+          return `
+            <div class="platform-card ${selected}" onclick="ServiceStore.selectPlatform('${Utils.escapeHtml(p)}')">
+              <div class="platform-logo" style="background:${meta.bg};color:${meta.color};">${meta.svg}</div>
+              <span class="platform-name">${Utils.escapeHtml(p)}</span>
+            </div>
+          `;
+        }).join("");
+
+        let filtered = services.filter((s) => {
+          if (this.filterMode === "favorites" && !favs.includes(s.id)) return false;
+          if (this.selectedPlatform !== "ALL" && s.platform !== this.selectedPlatform) return false;
+          if (this.searchQuery) {
+            const hay = `${s.name} ${s.platform} ${s.category} ${s.description}`.toLowerCase();
+            if (!hay.includes(this.searchQuery)) return false;
+          }
+          return true;
+        });
+
+        const categories = ["ALL", ...new Set(filtered.map((s) => s.category).filter(Boolean))];
+        document.getElementById("categoryChips").innerHTML = categories.map((c) => `
+          <button class="chip ${this.selectedCategory === c ? "active" : ""}" onclick="ServiceStore.selectCategory('${Utils.escapeHtml(c)}')">
+            ${c === "ALL" ? "All Categories" : Utils.escapeHtml(c)}
+          </button>
+        `).join("");
+
+        if (this.selectedCategory !== "ALL") {
+          filtered = filtered.filter((s) => s.category === this.selectedCategory);
+        }
+
+        const list = document.getElementById("servicesList");
+        if (!filtered.length) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <div style="font-weight:700;">No Services Available</div>
+              <div class="small-muted" style="margin-top:4px;">
+                ${services.length === 0 ? "Services have not been synced by the Admin App yet." : "Try another platform, category, or search term."}
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map((s) => {
+          const isFav = favs.includes(s.id);
+          const isSel = this.selectedService?.id === s.id;
+          return `
+            <div class="service-card ${isSel ? "selected" : ""}" onclick="ServiceStore.selectService('${Utils.escapeHtml(s.id)}')">
+              <div class="service-top">
+                <div>
+                  <span class="badge badge-neutral" style="margin-bottom:4px;">${Utils.escapeHtml(s.platform)} • ${Utils.escapeHtml(s.category)}</span>
+                  <div class="service-title">${Utils.escapeHtml(s.name)}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div class="service-price">${Utils.money(s.rate)}/1k</div>
+                  <button class="fav-btn ${isFav ? "active" : ""}" onclick="ServiceStore.toggleFavorite('${Utils.escapeHtml(s.id)}', event)" aria-label="Favorite">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="service-desc">${Utils.escapeHtml(s.description || "No description provided.")}</div>
+              <div class="service-meta">
+                <span>Min: <strong>${s.min}</strong> • Max: <strong>${s.max}</strong></span>
+                <span class="badge badge-success">Active</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    };
+
+    /*************************************************************************
+     * 6. DEPOSIT SYSTEM (bKash, Nagad, Rocket)
+     *************************************************************************/
+    const DepositManager = {
+      method: "bkash",
+
+      selectMethod(m) {
+        this.method = m;
+        document.querySelectorAll(".pay-card").forEach((c) => c.classList.toggle("selected", c.dataset.method === m));
+        this.render();
+      },
+
+      quickAmount(amt) {
+        document.getElementById("depositAmountInput").value = amt;
+        this.onAmountChange();
+      },
+
+      onAmountChange() {
+        const amt = Number(document.getElementById("depositAmountInput").value || 0);
+        document.getElementById("paySummaryAmount").textContent = Utils.money(amt);
+      },
+
+      copyNumber() {
+        const num = document.getElementById("payAccountNumber").textContent.trim();
+        if (!num || num === "Not Configured" || num === "Loading...") {
+          Utils.toast("Payment number is not configured yet.", "warning");
+          return;
+        }
+        App.copyText(num, "Payment number copied!");
+      },
+
+      render() {
+        const s = App.state.settings;
+        const min = s.minDeposit || 20;
+        const max = s.maxDeposit || 50000;
+        document.getElementById("depositRangeHint").textContent = `Minimum ${Utils.money(min)} • Maximum ${Utils.money(max)}`;
+
+        const pm = (s.paymentMethods && s.paymentMethods[this.method]) || {};
+        const titles = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket" };
+        document.getElementById("payMethodLabel").textContent = pm.label || `${titles[this.method]} Number`;
+        document.getElementById("payAccountNumber").textContent = pm.number || "Not Configured";
+        document.getElementById("payInstructions").textContent =
+          pm.instructions || `Open your ${titles[this.method]} app, send the exact amount to the number above, and submit your Transaction ID.`;
+      },
+
+      promptConfirm() {
+        const amount = Number(document.getElementById("depositAmountInput").value || 0);
+        const trxId = document.getElementById("depositTrxInput").value.trim().toUpperCase();
+        const min = App.state.settings.minDeposit || 20;
+        const max = App.state.settings.maxDeposit || 50000;
+
+        if (!Number.isFinite(amount) || amount < min || amount > max) {
+          Utils.toast(`Amount must be between ${Utils.money(min)} and ${Utils.money(max)}.`, "warning");
+          return;
+        }
+        if (!/^[A-Z0-9_-]{6,30}$/.test(trxId)) {
+          Utils.toast("Enter a valid Transaction ID (6-30 alphanumeric characters).", "warning");
+          return;
+        }
+
+        Modal.confirm(
+          "Submit Deposit Request",
+          `
+            <div class="card-soft">
+              <div><strong>Method:</strong> ${this.method.toUpperCase()}</div>
+              <div style="margin-top:4px;"><strong>Amount:</strong> ${Utils.money(amount)}</div>
+              <div style="margin-top:4px;"><strong>TrxID:</strong> <span class="mono">${Utils.escapeHtml(trxId)}</span></div>
+              <div class="small-muted" style="margin-top:8px;">Status will remain PENDING until verified by Admin.</div>
+            </div>
+          `,
+          async () => {
+            await App.apiFetch("/deposits/create", {
+              method: "POST",
+              body: JSON.stringify({ amount, method: this.method, trxId })
+            });
+            Utils.haptic("success");
+            Utils.toast("Deposit submitted! Waiting for Admin approval.", "success");
+            document.getElementById("depositAmountInput").value = "";
+            document.getElementById("depositTrxInput").value = "";
+            this.onAmountChange();
+            App.navigate("profile");
+            ProfileView.switchTab("deposits");
+          }
+        );
+      }
+    };
+
+    /*************************************************************************
+     * 7. PROFILE PAGE (ORDERS, DEPOSITS, LEDGER, SUPPORT — NO LOGOUT)
+     *************************************************************************/
+    const ProfileView = {
+      activeTab: "orders",
+
+      switchTab(tab) {
+        this.activeTab = tab;
+        document.querySelectorAll(".seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.ptab === tab));
+        this.renderTabContent();
+      },
+
+      renderIfActive(tab) {
+        if (this.activeTab === tab) this.renderTabContent();
+      },
+
+      render() {
+        const u = App.state.user;
+        if (!u) return;
+        const fullName = [u.firstName, u.lastName].filter(Boolean).join(" ") || "Telegram User";
+        document.getElementById("profileName").textContent = fullName;
+        document.getElementById("profileUsername").textContent = u.username ? `@${u.username}` : "No Telegram username";
+        document.getElementById("profileTgId").textContent = `TG ID: ${u.telegramId || u.id} (Tap to Copy)`;
+
+        document.getElementById("profBalance").textContent = Utils.money(u.balance);
+        document.getElementById("profDeposited").textContent = Utils.money(u.totalDeposited);
+        document.getElementById("profOrders").textContent = u.totalOrders || 0;
+        document.getElementById("profSpent").textContent = Utils.money(u.totalSpent);
+
+        this.renderTabContent();
+      },
+
+      async syncOrderStatuses() {
+        try {
+          Utils.toast("Checking latest order statuses...", "info");
+          await App.apiFetch("/orders/sync-status", { method: "POST" });
+          Utils.toast("Orders updated!", "success");
+        } catch (err) {
+          Utils.toast(err.message, "error");
+        }
+      },
+
+      renderTabContent() {
+        const box = document.getElementById("profileTabContent");
+
+        if (this.activeTab === "orders") {
+          const orders = App.state.orders;
+          if (!orders.length) {
+            box.innerHTML = `<div class="empty-state"><div style="font-weight:700;">No Orders Yet</div><div class="small-muted">Your SMM orders will appear here.</div></div>`;
+            return;
+          }
+          box.innerHTML = `
+            <div class="list-row" style="margin-bottom:10px;">
+              <span class="small-muted">${orders.length} recent orders</span>
+              <button class="btn btn-soft btn-sm" onclick="ProfileView.syncOrderStatuses()">Refresh Status</button>
+            </div>
+            ${orders.map((o) => {
+              const st = (o.status || "PENDING").toUpperCase();
+              const cls = st === "COMPLETED" ? "badge-success" : st.includes("FAIL") || st === "CANCELED" ? "badge-danger" : "badge-brand";
+              return `
+                <div class="list-item">
+                  <div class="list-row">
+                    <strong style="font-size:13px;">${Utils.escapeHtml(o.serviceName)}</strong>
+                    <span class="badge ${cls}">${Utils.escapeHtml(st)}</span>
+                  </div>
+                  <div class="small-muted" style="margin-top:4px;word-break:break-all;">Link: ${Utils.escapeHtml(o.link)}</div>
+                  <div class="list-row" style="margin-top:6px;">
+                    <span class="small-muted">ID: #${Utils.escapeHtml(o.externalOrderId || o.id.slice(0, 8))} • Qty: ${o.quantity}</span>
+                    <strong>${Utils.money(o.totalPrice)}</strong>
+                  </div>
+                  <div class="small-muted" style="margin-top:2px;">${Utils.formatDate(o.createdAt)}</div>
+                </div>
+              `;
+            }).join("")}
+          `;
+          return;
+        }
+
+        if (this.activeTab === "deposits") {
+          const deps = App.state.deposits;
+          if (!deps.length) {
+            box.innerHTML = `<div class="empty-state"><div style="font-weight:700;">No Deposits Yet</div><div class="small-muted">Your bKash, Nagad & Rocket deposits will appear here.</div></div>`;
+            return;
+          }
+          box.innerHTML = deps.map((d) => {
+            const st = (d.status || "PENDING").toUpperCase();
+            const cls = st === "APPROVED" ? "badge-success" : st === "REJECTED" ? "badge-danger" : "badge-warning";
+            return `
+              <div class="list-item">
+                <div class="list-row">
+                  <strong style="text-transform:uppercase;">${Utils.escapeHtml(d.method)} — ${Utils.money(d.amount)}</strong>
+                  <span class="badge ${cls}">${Utils.escapeHtml(st)}</span>
+                </div>
+                <div class="list-row" style="margin-top:5px;">
+                  <span class="small-muted mono">TrxID: ${Utils.escapeHtml(d.trxId)}</span>
+                  <span class="small-muted">${Utils.formatDate(d.createdAt)}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+          return;
+        }
+
+        if (this.activeTab === "ledger") {
+          const ledger = App.state.ledger;
+          if (!ledger.length) {
+            box.innerHTML = `<div class="empty-state"><div style="font-weight:700;">No Financial Transactions</div><div class="small-muted">Every credit and debit is recorded transparently here.</div></div>`;
+            return;
+          }
+          box.innerHTML = ledger.map((l) => {
+            const isCredit = Number(l.amount) >= 0;
+            return `
+              <div class="list-item">
+                <div class="list-row">
+                  <div>
+                    <strong style="font-size:13px;">${Utils.escapeHtml(l.type)}</strong>
+                    <div class="small-muted">${Utils.escapeHtml(l.note || "")}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <strong style="color:${isCredit ? "var(--success)" : "var(--danger)"};">
+                      ${isCredit ? "+" : ""}${Utils.money(l.amount)}
+                    </strong>
+                    <div class="small-muted">${Utils.formatDate(l.createdAt)}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+          return;
+        }
+
+        if (this.activeTab === "support") {
+          box.innerHTML = `
+            <div class="card">
+              <div class="section-title" style="margin-bottom:6px;">MT SMM ZONE Support</div>
+              <p class="small-muted" style="margin-bottom:12px;">Have a question about an order or pending deposit? Reach out directly to Admin.</p>
+              <div style="display:grid;gap:8px;">
+                <button class="btn btn-primary" onclick="App.openSupportLink()">Contact Admin on Telegram</button>
+                <button class="btn btn-outline" onclick="App.navigate('help')">Open Help Center & FAQ</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => App.init());
+  </script>
+</body>
+</html>
